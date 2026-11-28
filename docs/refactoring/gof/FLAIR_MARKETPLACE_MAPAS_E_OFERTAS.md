@@ -21,6 +21,8 @@ O OpenStreetMap pode complementar os locais que já têm geometria interna e ní
 | Localização exterior | Latitude/longitude, fonte e precisão, separadas dos pontos internos da planta |
 | Horário | Horários semanais com fuso, exceções por feriado e indicação de fonte. O texto fornecido pelo operador já pode ser importado |
 
+Uma peça exclusiva tem um preset de fundo Aura Metamorfose aplicado. O catálogo, a Vitrine e as Galerias usam o mesmo status derivado dessa configuração.
+
 A Galeria já aceita imagens e pontos normalizados do catálogo. Quando a planta está ausente, o mapa indica que é esquemático. Uma loja sem coordenadas não recebe posição fictícia em uma planta. O conjunto de dados atual ainda precisa de plantas autorizadas e identificação por pavimento antes de representar os empreendimentos acima.
 
 ## Guarda-roupa, catálogo e negociação

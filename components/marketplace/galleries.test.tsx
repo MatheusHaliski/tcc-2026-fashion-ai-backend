@@ -58,7 +58,7 @@ it("envia preço com moeda, filtra exclusivas e encontra regiões sem acentos", 
   renderApp(<MarketplaceGalleries />);
   await screen.findByText("Jaqueta exclusiva");
   fireEvent.change(screen.getByLabelText("Região ou cidade"), { target: { value: "sao paulo" } });
-  fireEvent.click(screen.getByLabelText("Somente lojas com peças exclusivas"));
+  fireEvent.click(screen.getByLabelText("Somente lojas com peças exclusivas · Aura Metamorfose"));
   fireEvent.change(screen.getByLabelText("Preço mínimo"), { target: { value: "100" } });
   expect(await screen.findByText("Jaqueta exclusiva")).toBeTruthy();
   expect(screen.queryByText("Importada em dólar")).toBeNull();
