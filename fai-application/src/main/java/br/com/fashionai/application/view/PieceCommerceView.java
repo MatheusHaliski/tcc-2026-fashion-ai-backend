@@ -8,12 +8,14 @@ import java.util.UUID;
 
 public record PieceCommerceView(Instant expiresAt, UUID negotiationId, Instant negotiationStartedAt,
                                  long tryOnCount, long viewCount, Long salesCount, String negotiationPartnerUsername,
-                                 Instant listingArchivedAt) {
+                                 Instant listingArchivedAt, PieceNegotiationKind negotiationKind) {
     public static PieceCommerceView from(PieceCommerceAttributes piece) {
-        String partner = piece instanceof WardrobeItem item && item.getNegotiationPartner() != null
-                ? item.getNegotiationPartner().getUsername() : null;
+        var item = piece instanceof WardrobeItem wardrobeItem ? wardrobeItem : null;
+        var partner = item == null ? null : item.getNegotiationPartner();
+        var kind = partner == null || item.getUser() == null ? null
+                : PieceNegotiationKind.between(item.getUser().getProfileType(), partner.getProfileType());
         return new PieceCommerceView(piece.getExpiresAt(), piece.getNegotiationId(),
-                piece.getNegotiationStartedAt(), piece.getTryOnCount(), piece.getViewCount(), piece.getSalesCount(), partner,
-                piece instanceof WardrobeItem item ? item.getListingArchivedAt() : null);
+                piece.getNegotiationStartedAt(), piece.getTryOnCount(), piece.getViewCount(), piece.getSalesCount(),
+                partner == null ? null : partner.getUsername(), item == null ? null : item.getListingArchivedAt(), kind);
     }
 }
