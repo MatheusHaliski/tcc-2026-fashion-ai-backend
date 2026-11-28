@@ -5,7 +5,7 @@ import { api } from "@/lib/api/client";
 import { useI18n } from "@/lib/i18n/i18n";
 import { Card, Button, Field, Input, useToast } from "@/components/ui";
 
-const example = [{ externalId: "loja-01", name: "", address: "", city: "", region: "", country: "BR" }];
+const example = [{ externalId: "loja-01", name: "", address: "", city: "", region: "", country: "BR", openingHours: "" }];
 
 export function BrandStoreImport({ onImported }: { onImported: () => void }) {
   const { t } = useI18n();

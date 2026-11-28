@@ -180,19 +180,21 @@ class InstitutionalDisplayRankingTest extends InstitutionalDisplayPolicyFixture 
     // ------------------------------------------------------------------ catálogo
 
     @Test
-    void catalogoDoVisitanteSoMostraPecasAprovadasEVisiveisOAdministradorVeTudo() {
+    void catalogoDoVisitanteMostraApenasOfertasPublicasAprovadas() {
         WardrobeItem publica = piece(brand, "Pública");
+        publica.setForSale(true);
+        WardrobeItem closet = piece(brand, "Só no closet");
         WardrobeItem privada = piece(brand, "Privada");
         privada.setVisibility(Visibility.PRIVATE);
         WardrobeItem moderacao = piece(brand, "Em moderação");
         moderacao.setModerationStatus(ModerationStatus.PENDING);
         WardrobeItem arquivada = piece(brand, "Arquivada");
         arquivada.setAvailabilityStatus(AvailabilityStatus.ARCHIVED);
-        brandCatalog.addAll(List.of(publica, privada, moderacao, arquivada));
+        brandCatalog.addAll(List.of(publica, privada, moderacao, arquivada, closet));
         CurrentUser admin = new CurrentUser(brand.getId(), "maison", "USER", ProfileType.MARCA, true, AccountStatus.ACTIVE, null, null);
         assertThat(service.catalog(visitor, brand, null, false)).extracting(m -> ((Views.PieceView) m.get("piece")).id()).containsExactly(publica.getId());
         assertThat(service.catalog(null, brand, null, false)).hasSize(1);
         assertThat(service.catalog(admin, brand, null, true)).extracting(m -> ((Views.PieceView) m.get("piece")).id())
-                .containsExactly(publica.getId(), privada.getId(), moderacao.getId());
+                .containsExactly(publica.getId(), privada.getId(), moderacao.getId(), closet.getId());
     }
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CatalogResultCard } from "@/components/catalog/catalog-result-card";
+import type { CatalogProduct } from "@/lib/api/catalog";
 import { useState } from "react";
 import { api, mediaUrl } from "@/lib/api/client";
 import { useApi } from "@/lib/hooks/use-api";
@@ -10,7 +12,7 @@ import type { MarketplaceMap } from "@/lib/marketplace/types";
 import type { PhysicalStore } from "@/lib/marketplace/physical-store";
 import styles from "./marketplace.module.css";
 
-export function StorePieces({ brandProfile, storeId, retail = false }: { brandProfile?: string; storeId?: string; retail?: boolean }) {
+export function StorePieces({ brandProfile, storeId, retail = false, showHistory = false }: { brandProfile?: string; storeId?: string; retail?: boolean; showHistory?: boolean }) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
@@ -30,9 +32,11 @@ export function StorePieces({ brandProfile, storeId, retail = false }: { brandPr
     { enabled: !!brandProfile && !storeId },
   );
   const maps = useApi<MarketplaceMap[]>((signal) => api.get("/api/marketplace/maps", { signal }), [], { enabled: retail });
-  const products = useApi<{ pieces: MarketplacePiece[]; hasNext: boolean }>(
+  const products = useApi<{ pieces: MarketplacePiece[]; hasNext: boolean; catalogCards?: CatalogProduct[] }>(
     (signal) => api.get(`/api/marketplace/pieces?${query}`, { signal }), [query],
   );
+
+  const cards = new Map(products.data?.catalogCards?.map((card) => [card.wardrobeItemId, card]));
 
   return (
     <section className={styles.directory} aria-label={t("marketplace.pieces")}>
@@ -80,12 +84,13 @@ export function StorePieces({ brandProfile, storeId, retail = false }: { brandPr
             <option value="STANDARD">{t("marketplace.standard")}</option>
           </select>
         </label>
-        {!retail && <label>
+        {showHistory && <label>
           {t("marketplace.expiry")}
           <select className="input" value={expiry} onChange={(event) => { setExpiry(event.target.value); setPage(0); }}>
             <option value="">{t("marketplace.all_status")}</option>
             <option value="ACTIVE">{t("marketplace.active_expiry")}</option>
             <option value="EXPIRED">{t("marketplace.expired")}</option>
+            <option value="ARCHIVED">{t("marketplace.listing_archived")}</option>
           </select>
         </label>}
       </div>
@@ -93,7 +98,9 @@ export function StorePieces({ brandProfile, storeId, retail = false }: { brandPr
         <button className="btn" onClick={products.reload}>{t("marketplace.reload")}</button>
       ) : !products.data?.pieces.length ? <p>{t("marketplace.empty_pieces")}</p> : (
         <div className={styles.cards}>
-          {products.data.pieces.map((piece) => (
+          {products.data.pieces.map((piece) => {
+            const card = cards.get(piece.id);
+            return card ? <CatalogResultCard key={card.id} product={card} /> : (
             <Link key={piece.id} href={`/pieces/${piece.id}`} className={styles.store}>
               {piece.imageUrl && <img src={mediaUrl(piece.imageUrl)} alt="" className={styles.productImage} loading="lazy" />}
               <div className={styles.storeBody}>
@@ -103,7 +110,8 @@ export function StorePieces({ brandProfile, storeId, retail = false }: { brandPr
                 {piece.status === "SPECIAL" && <p className={styles.meta}>{t("marketplace.special")}</p>}
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       )}
       {!products.loading && !products.error && (page > 0 || products.data?.hasNext) && (

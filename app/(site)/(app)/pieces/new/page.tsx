@@ -271,7 +271,7 @@ function PieceCreator({ initial, prefill = {}, initialMode = "catalog" }: { init
         {step !== "art" && <PieceCreationPreview aside={wide} piece={previewPiece} framing={photoFraming} onFramingChange={(next) => setBackground((current) => ({ ...current, photoFraming: next }))} showPostPreview={step === "review" && shareToFeed} sharedBy={step === "review" && shareToFeed ? user?.username : undefined} />}
       </div>
       <p className="mt-4 type-caption text-faint"><Link className="underline" href="/closet">← {t("closet.title")}</Link></p>
-      {done && <CreationSuccess kind="piece" id={done} onDone={() => { window.location.href = user ? `/u/${user.username}` : "/closet"; }} />}
+      {done && <CreationSuccess kind="piece" id={done} extraAction={<Link href={`/marketplace-negotiations?piece=${done}`} className="btn btn-sm">{t("marketplace.neg_new")}</Link>} onDone={() => { window.location.href = user ? `/u/${user.username}` : "/closet"; }} />}
     </>
   );
 }

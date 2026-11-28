@@ -34,6 +34,9 @@ public class PhysicalStore {
     private String region;
     private String country;
 
+    @Column(name = "opening_hours", length = 500)
+    private String openingHours;
+
     @Column(name = "source_url")
     private String sourceUrl;
 

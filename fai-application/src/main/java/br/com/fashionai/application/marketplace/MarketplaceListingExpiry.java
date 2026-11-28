@@ -33,20 +33,15 @@ public class MarketplaceListingExpiry {
     public void returnExpiredPiecesToCloset() {
         entities.createNativeQuery("""
                 UPDATE wardrobe_items w
-                JOIN users u ON u.id = w.user_id
-                JOIN catalog_products p ON p.managed_wardrobe_item_id = w.id
-                SET w.for_sale = FALSE, w.visibility = 'PRIVATE', w.version = w.version + 1,
+                LEFT JOIN catalog_products p ON p.managed_wardrobe_item_id = w.id
+                    AND p.source_type = 'VERIFIED_BRAND_PROFILE'
+                LEFT JOIN marketplace_negotiations n ON n.id = w.negotiation_id AND n.piece_id = w.id
+                SET w.for_sale = FALSE, w.visibility = 'PRIVATE',
+                    w.listing_archived_at = IF(w.archive_on_expiry, UTC_TIMESTAMP(6), NULL),
+                    w.version = w.version + 1,
                     p.status = 'EXPIRED', p.expires_at = w.expires_at, p.version = p.version + 1
-                WHERE u.profile_type = 'MARCA' AND p.source_type = 'VERIFIED_BRAND_PROFILE'
-                  AND w.for_sale = TRUE AND w.expires_at <= UTC_TIMESTAMP(6)
-                """).executeUpdate();
-        entities.createNativeQuery("""
-                UPDATE wardrobe_items w
-                JOIN marketplace_negotiations n ON n.id = w.negotiation_id AND n.piece_id = w.id
-                SET w.for_sale = FALSE, w.visibility = 'PRIVATE', w.physical_store_item_id = NULL,
-                    w.version = w.version + 1
-                WHERE n.status = 'ACCEPTED' AND n.expires_at = w.expires_at
-                  AND w.for_sale = TRUE AND w.expires_at <= UTC_TIMESTAMP(6)
+                WHERE w.for_sale = TRUE AND w.expires_at <= UTC_TIMESTAMP(6)
+                  AND (p.id IS NOT NULL OR (n.status = 'ACCEPTED' AND n.expires_at = w.expires_at))
                 """).executeUpdate();
     }
 }

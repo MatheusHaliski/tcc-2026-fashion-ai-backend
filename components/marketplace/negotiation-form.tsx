@@ -23,7 +23,7 @@ export function NegotiationForm({
   const closet = useApi<{ items: PieceView[] }>(
     (signal) => api.get("/api/me/closet?size=60", { signal }), [], { enabled: !existing && !pieceId },
   );
-  const available = closet.data?.items.filter((piece) => piece.visibility === "PUBLIC" && piece.moderationStatus === "APPROVED");
+  const available = closet.data?.items.filter((piece) => piece.moderationStatus === "APPROVED" && piece.availabilityStatus === "AVAILABLE");
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,6 +88,7 @@ export function NegotiationForm({
       <Field id="neg-terms" label={t("marketplace.neg_terms")}>
         <Textarea id="neg-terms" name="terms" maxLength={1000} defaultValue={existing?.terms ?? ""} />
       </Field>
+      <p className="type-caption text-muted">{t("marketplace.neg_accept_publishes")}</p>
       <Button variant="primary" type="submit" loading={busy}>{t("marketplace.neg_send")}</Button>
     </form>
   );

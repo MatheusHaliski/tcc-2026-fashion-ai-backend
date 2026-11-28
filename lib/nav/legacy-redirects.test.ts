@@ -18,6 +18,8 @@ describe("endereços antigos", () => {
     expect(target("/flair/jogos/b31-prova-com-a-estrela")).toBe("/flair");
     expect(target("/flair/3d")).toBe("/flair");
     expect(target("/flair/desafios/mosaico")).toBe("/flair");
+    expect(target("/challenges/duelo")).toBe("/flair");
+    expect(target("/flair/lojas")).toBe("/flair");
     expect(target("/flair/lojas/loja")).toBeNull();
     expect(target("/photos")).toBe("/atelier");
   });

@@ -240,7 +240,7 @@ describe("ExpandedPiece — o dono", () => {
     expect(Object.fromEntries(facts)["Usos"]).toMatch(/^Usada 5× · último uso: /);
     expect(container.textContent).toContain("Seguidores");
     expect(screen.getByRole("link", { name: "Adicionar ao look" }).getAttribute("href")).toContain("p1");
-    expect(screen.getByText("carta FLAIR da peça")).toBeTruthy();
+    expect(screen.queryByText("carta FLAIR da peça")).toBeNull();
     // o look sem título ("null") some da lista
     const looks = screen.getByRole("heading", { name: "Looks com esta peça" }).closest("section") as HTMLElement;
     expect(looks.querySelectorAll("button")).toHaveLength(1);

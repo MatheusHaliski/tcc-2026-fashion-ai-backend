@@ -47,9 +47,11 @@ describe("criador de peças — modo Fotografar sem modal", () => {
       "POST /api/interactions/PIECE/nova-saia/shares": {},
     });
     const { container } = renderApp(<NewPiecePage />);
-    fireEvent.click(await screen.findByRole("radio", { name: /Fotografar/ }));
+    const welcome = await screen.findByRole("dialog", { name: /Bem-vindo ao criador/ });
+    fireEvent.click(welcome.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')!);
+    fireEvent.click(await screen.findByRole("radio", { name: /pela foto/i }));
     // as etapas do criador continuam visíveis no modo Fotografar
-    expect(screen.getByRole("radio", { name: /Mais detalhes/ })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: /^2 · Mais detalhes/ })).toBeTruthy();
     fireEvent.change(container.querySelector("input[type=file]")!, { target: { files: [new File([new Uint8Array([1])], "foto.jpg", { type: "image/jpeg" })] } });
     fireEvent.click(screen.getByRole("button", { name: /Analisar peças/ }));
     await waitFor(() => expect(screen.getAllByTestId("detected-piece")).toHaveLength(2));
@@ -75,8 +77,10 @@ describe("criador de peças — modo Fotografar sem modal", () => {
   it("sem escolher uma peça da foto, a etapa Peça não deixa avançar e avisa, em vez de criar a peça com a ilustração", async () => {
     const { calls } = loggedAs(ME, { "GET /api/taxonomy": TAXONOMY });
     renderApp(<NewPiecePage />);
-    fireEvent.click(await screen.findByRole("radio", { name: /Fotografar/ }));
-    fireEvent.click(screen.getByRole("radio", { name: /Revisar/ }));
+    const welcome = await screen.findByRole("dialog", { name: /Bem-vindo ao criador/ });
+    fireEvent.click(welcome.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')!);
+    fireEvent.click(await screen.findByRole("radio", { name: /pela foto/i }));
+    fireEvent.click(screen.getByRole("radio", { name: /^4 · Revisar/ }));
     expect(await screen.findByText(/Escolha uma das peças encontradas na foto/)).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Depois de salvar" })).toBeNull();
     expect(calls.some((c) => c.method === "POST" && c.path === "/api/pieces")).toBe(false);

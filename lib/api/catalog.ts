@@ -31,6 +31,8 @@ export interface CatalogProduct {
   wardrobeItemId?: string;
   status?: "AVAILABLE" | "EXPIRED";
   expiresAt?: string | null;
+  price?: number | null;
+  priceCurrency?: string | null;
   auraMetamorphoseStatus?: "SPECIAL" | "STANDARD";
   /** Optional viewer-owned projection; never a canonical public user portrait. */
   fashionCard?: FashionCard | LegacyFashionCard | null; auraPresetId?: string | null; auraContext?: AuraContextMetadata | null; imageProcessingStatus?: "READY" | "PENDING" | "ERROR";

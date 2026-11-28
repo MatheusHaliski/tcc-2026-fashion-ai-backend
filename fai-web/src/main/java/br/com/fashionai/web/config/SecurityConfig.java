@@ -52,13 +52,13 @@ public class SecurityConfig {
             "/api/schemes/*", "/api/schemes/*/card.png", "/api/schemes/*/look3d", "/api/pieces/*", "/api/pieces/*/aura-media/*", "/api/pieces/*/look3d", "/api/dna-schemes/*",
             "/api/interactions/*/*/comments", "/api/interactions/*/*/counters",
             "/api/users/*/lookbook", "/api/users/*/closet", "/api/users/*/seals", "/api/users/*/promotions",
-            "/api/users/*/publications", "/api/users/*/favorites", "/api/users/*/flair/cards",
+            "/api/users/*/publications", "/api/users/*/favorites",
             "/api/users/*/groupings", "/api/users/*/connections", "/api/groupings/*/schemes",
             "/api/hype/**", "/api/insights",
             // Momentos: leituras públicas (privados filtram por membro no serviço); ações e "meus" exigem sessão
             "/api/moments", "/api/moments/active", "/api/moments/upcoming", "/api/moments/now", "/api/moments/calendar", "/api/moments/*",
-            "/api/moments/*/feed", "/api/moments/*/leaderboard", "/api/moments/*/trending", "/api/moments/context/*/*", "/api/users/*/moments", "/api/flair/challenges", "/api/flair/challenges/*",
-            "/api/flair/3d/nucleos", "/api/flair/3d/nucleos/*", "/api/inventory-score/method", "/api/explorer/**", "/api/brand-logos", "/api/brand-logos/batch", "/api/studio/backdrops"
+            "/api/moments/*/feed", "/api/moments/*/leaderboard", "/api/moments/*/trending", "/api/moments/context/*/*", "/api/users/*/moments",
+            "/api/inventory-score/method", "/api/explorer/**", "/api/brand-logos", "/api/brand-logos/batch", "/api/studio/backdrops"
     };
 
     @Bean
@@ -91,7 +91,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/atelier/guest/*/scene", "/api/atelier/guest/*/catalog", "/api/atelier/guest/*/assets/*", "/api/atelier/guest/*/assets/*/metadata", "/api/atelier/guest/*/versions/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/atelier/guest/*/versions", "/api/atelier/guest/*/assets", "/api/atelier/guest/*/gender-evidence").permitAll()
                         .requestMatchers("/media/restricted/**").hasRole("ADMIN")   // documentos do cadastro (RF1)
-                        .requestMatchers("/api/flair/**", "/api/users/*/flair/**", "/api/institutional/*/flair/**", "/api/celebrities").denyAll()
+                        .requestMatchers("/api/flair/**", "/api/users/*/flair/**", "/api/institutional/*/flair/**", "/api/admin/flair/**",
+                                "/api/admin/catalog/flair-games", "/api/challenges/**", "/api/me/challenges/**",
+                                "/api/admin/jobs/challenges", "/api/explorer/runway", "/api/celebrities").denyAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/uploads", "/api/auth/login", "/api/auth/refresh",
                                 "/api/auth/password-reset/request", "/api/auth/password-reset/confirm").permitAll()

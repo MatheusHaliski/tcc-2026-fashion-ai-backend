@@ -11,6 +11,7 @@ import br.com.fashionai.domain.model.User;
 import br.com.fashionai.domain.model.WardrobeItem;
 import br.com.fashionai.domain.model.enums.AccountStatus;
 import br.com.fashionai.domain.model.enums.ApprovalStatus;
+import br.com.fashionai.domain.model.enums.AvailabilityStatus;
 import br.com.fashionai.domain.model.enums.ModerationStatus;
 import br.com.fashionai.domain.model.enums.ProfileType;
 import br.com.fashionai.domain.model.enums.Visibility;
@@ -25,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -35,24 +38,29 @@ public class MarketplaceNegotiationService {
     private final UserRepository users;
     private final Guard guard;
     private final FaiPointsService points;
+    private final VerifiedBrandCatalog catalog;
 
     public MarketplaceNegotiationService(MarketplaceNegotiationRepository offers, WardrobeItemRepository pieces,
-                                         PhysicalStoreRepository stores, UserRepository users, Guard guard, FaiPointsService points) {
+                                         PhysicalStoreRepository stores, UserRepository users, Guard guard, FaiPointsService points,
+                                         VerifiedBrandCatalog catalog) {
         this.offers = offers;
         this.pieces = pieces;
         this.stores = stores;
         this.users = users;
         this.guard = guard;
         this.points = points;
+        this.catalog = catalog;
     }
 
     @Transactional(readOnly = true)
     public List<NegotiationView> mine(CurrentUser viewer, int page) {
         guard.requireSession(viewer);
         Instant now = Instant.now();
-        return offers.findByOwnerUserIdOrCounterpartyUserIdOrderByUpdatedAtDesc(viewer.id(), viewer.id(),
-                        PageRequest.of(Math.max(0, page), 30)).stream()
-                .map(offer -> NegotiationView.from(offer, now)).toList();
+        var pageOfOffers = offers.findByOwnerUserIdOrCounterpartyUserIdOrderByUpdatedAtDesc(viewer.id(), viewer.id(),
+                PageRequest.of(Math.max(0, page), 30));
+        var items = pieces.findAllById(pageOfOffers.stream().map(MarketplaceNegotiation::getPieceId).distinct().toList())
+                .stream().collect(Collectors.toMap(WardrobeItem::getId, Function.identity()));
+        return pageOfOffers.stream().map(offer -> NegotiationView.from(offer, now, items.get(offer.getPieceId()))).toList();
     }
 
     public NegotiationView propose(CurrentUser viewer, UUID existing, NegotiationForm form) {
@@ -64,8 +72,9 @@ public class MarketplaceNegotiationService {
             if ("ACCEPTED".equals(offer.getStatus()) && offer.getExpiresAt().isAfter(now)) {
                 throw conflict("Encerre o acordo vigente antes de propor novos termos.");
             }
-            requireEligible(offer, piece(offer.getPieceId(), false), store(offer.getStoreId()));
-            return saveTerms(offer, viewer, form, now);
+            var item = piece(offer.getPieceId(), false);
+            requireEligible(offer, item, store(offer.getStoreId()));
+            return saveTerms(offer, viewer, form, now, item);
         }
         WardrobeItem piece = piece(form.pieceId(), true);
         PhysicalStore store = store(form.storeId());
@@ -74,6 +83,9 @@ public class MarketplaceNegotiationService {
         UUID other = brand.equals(owner) ? recipient(viewer, owner, form.recipient()) : brand;
         if (!viewer.id().equals(owner) && !viewer.id().equals(other)) {
             throw ApiException.forbidden("Apenas o dono da peça e a outra parte podem negociar.");
+        }
+        if (!owner.equals(viewer.id()) && WardrobeService.effectiveVisibility(piece) != Visibility.PUBLIC) {
+            throw ApiException.notFound("Peça");
         }
         if (offers.findByPieceIdAndStoreIdAndCounterpartyUserId(piece.getId(), store.getId(), other).isPresent()) {
             throw conflict("Já existe uma negociação para esta peça e loja. Abra a conversa existente.");
@@ -84,7 +96,7 @@ public class MarketplaceNegotiationService {
         offer.setOwnerUserId(owner);
         offer.setCounterpartyUserId(other);
         requireEligible(offer, piece, store);
-        return saveTerms(offer, viewer, form, now);
+        return saveTerms(offer, viewer, form, now, piece);
     }
 
     public NegotiationView decide(CurrentUser viewer, UUID id, NegotiationDecision decision) {
@@ -100,12 +112,13 @@ public class MarketplaceNegotiationService {
                     || viewer.id().equals(offer.getProposedBy())) {
                 throw conflict("Somente quem recebeu a proposta pode decidir enquanto ela estiver vigente.");
             }
-            if (decision.accept()) requireEligible(offer, piece(offer.getPieceId(), true), store(offer.getStoreId()));
         } else if ("CANCELLED".equals(offer.getStatus()) || "REJECTED".equals(offer.getStatus())) {
             throw conflict("A negociação já está encerrada.");
         }
         if (decision.accept()) {
             WardrobeItem item = piece(offer.getPieceId(), true);
+            PhysicalStore shop = store(offer.getStoreId());
+            requireEligible(offer, item, shop);
             var currentExpiry = item.getExpiresAt();
             if (currentExpiry != null && currentExpiry.isAfter(now)) {
                 throw conflict("A peça já está vinculada a uma negociação vigente.");
@@ -115,9 +128,12 @@ public class MarketplaceNegotiationService {
             item.setNegotiationPartner(users.getReferenceById(offer.getCounterpartyUserId()));
             item.setNegotiationStartedAt(now);
             item.setForSale(true);
+            item.setVisibility(Visibility.PUBLIC);
             item.setForDonation(false);
+            item.setPhysicalStoreItemId(offer.getStoreId());
+            item.setListingArchivedAt(null);
+            catalog.publishPartnership(item, shop.getBrand());
             if (item.getUser().getProfileType() == ProfileType.PESSOAL) {
-                item.setPhysicalStoreItemId(offer.getStoreId());
                 points.award(offer.getOwnerUserId(), "MARKETPLACE_PARTNERSHIP", "PIECE", item.getId().toString(), null);
             }
             if (viewer.id().equals(offer.getOwnerUserId())) {
@@ -129,12 +145,13 @@ public class MarketplaceNegotiationService {
             item.setNegotiationId(null);
             item.setNegotiationPartner(null);
             item.setNegotiationStartedAt(null);
-            if (item.getUser().getProfileType() == ProfileType.PESSOAL) item.setPhysicalStoreItemId(null);
+            item.setPhysicalStoreItemId(null);
+            catalog.removePartnership(item);
             item.setForSale(false);
         }
         offer.setStatus(decision.accept() ? "ACCEPTED" : decision.reject() ? "REJECTED" : "CANCELLED");
         offer.setUpdatedAt(now);
-        return NegotiationView.from(offers.saveAndFlush(offer), now);
+        return NegotiationView.from(offers.saveAndFlush(offer), now, piece(offer.getPieceId(), false));
     }
 
     public void expiryPreference(CurrentUser viewer, UUID id, boolean archive) {
@@ -146,7 +163,7 @@ public class MarketplaceNegotiationService {
         piece.setArchiveOnExpiry(archive);
     }
 
-    private NegotiationView saveTerms(MarketplaceNegotiation offer, CurrentUser viewer, NegotiationForm form, Instant now) {
+    private NegotiationView saveTerms(MarketplaceNegotiation offer, CurrentUser viewer, NegotiationForm form, Instant now, WardrobeItem item) {
         if (form.amount() == null || form.amount().signum() <= 0 || form.amount().precision() - form.amount().scale() > 10
                 || form.amount().stripTrailingZeros().scale() > 0 || form.expiresAt() == null || !form.expiresAt().isAfter(now)
                 || (form.terms() != null && form.terms().length() > 1000) || !"FAI".equals(form.currency())) {
@@ -159,7 +176,7 @@ public class MarketplaceNegotiationService {
         offer.setUpdatedAt(now);
         offer.setProposedBy(viewer.id());
         offer.setStatus("PENDING");
-        return NegotiationView.from(offers.saveAndFlush(offer), now);
+        return NegotiationView.from(offers.saveAndFlush(offer), now, item);
     }
 
     private MarketplaceNegotiation participant(CurrentUser user, UUID id) {
@@ -175,8 +192,8 @@ public class MarketplaceNegotiationService {
         UUID brand = storeOwner(store);
         if (!owner.getId().equals(offer.getOwnerUserId()) || (!brand.equals(owner.getId()) && !brand.equals(other.getId()))
                 || !eligible(owner) || !eligible(other) || guard.blocked(owner.getId(), other.getId())
-                || WardrobeService.effectiveVisibility(piece) != Visibility.PUBLIC || piece.getModerationStatus() != ModerationStatus.APPROVED) {
-            throw ApiException.forbidden("A negociação requer uma peça pública aprovada e participantes habilitados.");
+                || piece.getAvailabilityStatus() != AvailabilityStatus.AVAILABLE || piece.getModerationStatus() != ModerationStatus.APPROVED) {
+            throw ApiException.forbidden("A negociação requer uma peça disponível e aprovada, além de participantes habilitados.");
         }
     }
 

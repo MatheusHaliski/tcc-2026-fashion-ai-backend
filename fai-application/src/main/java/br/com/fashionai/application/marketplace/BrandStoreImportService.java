@@ -57,14 +57,16 @@ public class BrandStoreImportService {
             if (!country.matches("[A-Z]{2}")) throw invalid();
             entities.createNativeQuery("""
                     INSERT INTO physical_stores
-                        (id, brand_id, name, address, city, region, country, source_url, source_key, verified_at)
-                    VALUES (:id, :brand, :name, :address, :city, :region, :country, :url, SHA2(:key, 256), UTC_TIMESTAMP(6)) AS input
+                        (id, brand_id, name, address, city, region, country, source_url, source_key, opening_hours, verified_at)
+                    VALUES (:id, :brand, :name, :address, :city, :region, :country, :url, SHA2(:key, 256), :hours, UTC_TIMESTAMP(6)) AS input
                     ON DUPLICATE KEY UPDATE name=input.name, address=input.address, city=input.city,
-                        region=input.region, country=input.country, source_url=input.source_url, verified_at=input.verified_at
+                        region=input.region, country=input.country, source_url=input.source_url, verified_at=input.verified_at,
+                        opening_hours=COALESCE(input.opening_hours, physical_stores.opening_hours)
                     """)
                     .setParameter("id", UUID.randomUUID().toString()).setParameter("brand", brand.getId().toString())
                     .setParameter("name", value(row.name(), 160)).setParameter("address", value(row.address(), 512))
                     .setParameter("city", value(row.city(), 120)).setParameter("region", value(row.region(), 120))
+                    .setParameter("hours", row.openingHours() == null || row.openingHours().isBlank() ? null : value(row.openingHours(), 500))
                     .setParameter("country", country).setParameter("url", website).setParameter("key", key).executeUpdate();
         }
         return rows.size();

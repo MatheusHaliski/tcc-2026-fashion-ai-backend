@@ -4,5 +4,6 @@ export interface MarketplaceMap {
   kind: "SHOPPING" | "OUTLET" | "SHOPPING_STREET";
   city: string;
   region: string;
+  country?: string;
   imageUrl: string | null;
 }

@@ -15,13 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Vitrines 3D: "Gerar 3D" das anatomias, Passarela 3D do Explorar e as abas Eras/Coleções do RF22. */
+/** Vitrines 3D: "Gerar 3D" das anatomias e as abas Eras/Coleções do RF22. */
 @RestController
-@Tag(name = "Vitrines 3D — Passarela, Eras, Coleções e Gerar 3D")
+@Tag(name = "Vitrines — Eras, Coleções e Gerar 3D")
 public class ShowcaseController {
     private final ShowcaseService showcase;
 
@@ -45,16 +44,6 @@ public class ShowcaseController {
     @Operation(summary = "Gerar 3D — peça sozinha no manequim (modelo do RF16 quando existe)")
     public Map<String, Object> piece3d(CurrentUser viewer, @PathVariable UUID id) {
         return showcase.piece3d(viewer, id);
-    }
-
-    @GetMapping("/api/explorer/runway")
-    @Operation(summary = "Passarela 3D (RF33) — Look do Dia visível: Top 100 Global/Regional/País, Seguindo, Em alta e Recentes; filtros por região do mundo, cores, ocasiões, estilos e manequim; desfile em lotes (limit ≤ 24, offset)")
-    public Map<String, Object> runway(CurrentUser viewer, @RequestParam(required = false) Integer limit, @RequestParam(required = false) Integer offset,
-                                      @RequestParam(required = false) String ranking, @RequestParam(required = false) String region,
-                                      @RequestParam(required = false) String country, @RequestParam(required = false) List<String> colors,
-                                      @RequestParam(required = false) List<String> occasions, @RequestParam(required = false) List<String> styles,
-                                      @RequestParam(required = false) String sex) {
-        return showcase.runway(viewer, new ShowcaseService.RunwayFilter(ranking, region, country, colors, occasions, styles, sex, limit, offset));
     }
 
     @GetMapping("/api/institutional/{slug}/showcase/{kind}")

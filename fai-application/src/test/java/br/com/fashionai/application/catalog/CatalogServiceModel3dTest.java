@@ -32,7 +32,7 @@ class CatalogServiceModel3dTest {
     private static final List<String> CARD_KEYS = List.of("id", "brand", "productName", "modelName", "category",
             "subcategory", "color", "colorName", "colorHex", "material", "variation", "attributes", "collection",
             "description", "design", "gender", "productCode", "sku", "imageUrl", "imageProcessingStatus", "catalogImage",
-            "imageSource", "source", "ingestionStatus", "ownersCount");
+            "imageSource", "source", "status", "ingestionStatus", "ownersCount", "commerce");
 
     private Kit kit;
     private CatalogService catalog;

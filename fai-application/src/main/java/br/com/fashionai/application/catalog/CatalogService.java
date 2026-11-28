@@ -341,8 +341,8 @@ public class CatalogService {
         Map<UUID, Brand> brandById = new HashMap<>();
         List<Map<String, Object>> out = new ArrayList<>();
         for (CatalogProduct p : list) {
-            if (CatalogPhotoEligibility.excluded(p)) continue;
             Brand b = brandById.computeIfAbsent(p.getBrandId(), id -> brands.findById(id).orElse(null));
+            if (CatalogPhotoEligibility.excluded(p) || !ManagedCatalogPiece.visible(p, b)) continue;
             List<CatalogVariant> productVariants = variantsBy.getOrDefault(p.getId(), List.of());
             CatalogVariant byCode = CatalogVariantIdentity.byIdentifier(productVariants, identifier, color);
             Map<String, Object> m = card(p, b, byCode == null ? primary.get(p.getId()) : CatalogPhotoChoice.select(p,

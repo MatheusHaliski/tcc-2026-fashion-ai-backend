@@ -12,7 +12,7 @@ export function BrandMarketplaceFeed({ slug, manager }: { slug: string; manager:
     <div className={styles.directory}>
       {manager && <BrandStoreImport onImported={() => setRevision((value) => value + 1)} />}
       <StoreDirectory brandProfile={slug} key={revision} />
-      <StorePieces brandProfile={slug} />
+      <StorePieces showHistory={manager} brandProfile={slug} />
     </div>
   );
 }

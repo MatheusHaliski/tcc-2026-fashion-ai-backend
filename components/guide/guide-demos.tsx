@@ -279,10 +279,10 @@ function AutopilotDemo() {
 
 function ExploreDemo() {
   const { t } = useI18n();
-  const tabs = [t("common.passarela_3d"), t("hypeTrending.title"), t("hypeRanking.title"), t("explorer.painel_global"), t("explorer.buscar_marcas_lojas")];
+  const tabs = [t("hypeTrending.title"), t("hypeRanking.title"), t("explorer.painel_global"), t("explorer.buscar_marcas_lojas")];
   return (
     <div className="gd-explore">
-      <div className="gd-chips">{tabs.map((x, i) => <span key={x} className={i === 3 ? "chip is-active" : "chip"}>{x}</span>)}</div>
+      <div className="gd-chips">{tabs.map((x, i) => <span key={x} className={i === 2 ? "chip is-active" : "chip"}>{x}</span>)}</div>
       <div className="gd-chips gd-anim-show"><span className="chip is-active">{t("guide.demo.explore.chip1")}</span><span className="chip is-active">{t("guide.demo.explore.chip2")}</span><span className="chip">{t("guide.demo.explore.clear")}</span></div>
       <div className="gd-results gd-anim-show2">
         {["/assets_pecas/14_jacket_jaqueta.png", "/assets_pecas/17_windbreaker_corta_vento.png", "/assets_pecas/11_cardigan.png"].map((src, i) => <span key={src} className={i === 0 ? "gd-result is-picked" : "gd-result"}><img src={src} alt="" /></span>)}
