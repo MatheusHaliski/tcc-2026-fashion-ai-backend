@@ -33,6 +33,7 @@ function csp(nonce: string): string {
     `connect-src 'self' ${API} blob: data:`,
     `media-src 'self' blob: data:${MEDIA ? ` ${MEDIA}` : ""}`,
     "worker-src 'self' blob:",
+    "frame-src 'self' https://maps.google.com https://www.google.com/maps/embed",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
     ...(PROD ? ["upgrade-insecure-requests"] : []),
   ].join("; ");

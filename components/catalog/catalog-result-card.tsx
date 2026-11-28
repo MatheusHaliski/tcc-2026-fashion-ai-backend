@@ -37,13 +37,13 @@ function reasonLabel(r: MatchReason, t: T): string {
 /** Card de resultado: foto oficial dominante (ou a ilustração da categoria), marca, nome, modelo, cor, tipo e fonte. */
 export function CatalogResultCard({ product: original, onPick, pickLabel, selectedVariant: controlledVariant, onVariantChange, busy, disabled, onSavedChange }: {
   product: CatalogProduct;
-  onPick: (variant: CatalogVariant | null, prepared: CatalogProduct, prepare: () => CatalogProduct | Promise<CatalogProduct>) => void; busy?: boolean; disabled?: boolean;
+  onPick?: (variant: CatalogVariant | null, prepared: CatalogProduct, prepare: () => CatalogProduct | Promise<CatalogProduct>) => void; busy?: boolean; disabled?: boolean;
   pickLabel?: string;
   onSavedChange?: (saved: boolean) => void;
   selectedVariant?: CatalogVariant | null;
   onVariantChange?: (variant: CatalogVariant) => void;
 }) {
-  const { t } = useI18n();
+  const { t, fmtMoney } = useI18n();
   const { user } = useAuth();
   const [fitOpen, setFitOpen] = useState(false);
   const [details, setDetails] = useState(false);
@@ -85,6 +85,7 @@ export function CatalogResultCard({ product: original, onPick, pickLabel, select
           }}>{p.productName}</button>
         </h3>
         <p className="type-body-sm text-muted">{[p.modelName && p.modelName !== p.productName ? p.modelName : null, subcategoryLabel(p.subcategory)].filter(Boolean).join(" · ")}</p>
+        {p.price != null && p.priceCurrency && <p className="type-body-sm">{fmtMoney(p.price, p.priceCurrency)}</p>}
         {p.auraMetamorphoseStatus === "SPECIAL" && <Badge tone="chalk">{t("marketplace.special")}</Badge>}
         {p.status === "EXPIRED" && <Badge tone="chalk">{t("marketplace.not_for_sale")}</Badge>}
         {p.description && <p className="catalog-card-desc type-caption text-muted">{p.description}</p>}
@@ -105,7 +106,7 @@ export function CatalogResultCard({ product: original, onPick, pickLabel, select
         <p className="mt-1 type-caption text-faint">{t("catalog.fonte", { fonte: source })}</p>
         {user && <Button size="sm" className="mt-2 self-start" onClick={() => setFitOpen(true)}>{t("size.botao")}</Button>}
         {p.model3dUrl && <CatalogModel3d url={p.model3dUrl} name={p.productName} />}
-        <Button variant="primary" size="sm" className="mt-2 self-start" onClick={() => onPick(variant, p, preview.prepare)} loading={busy} disabled={disabled}>{busy ? t("catalog.verificando_foto") : pickLabel ?? t("catalog.e_esta")}</Button>
+        {onPick && <Button variant="primary" size="sm" className="mt-2 self-start" onClick={() => onPick(variant, p, preview.prepare)} loading={busy} disabled={disabled}>{busy ? t("catalog.verificando_foto") : pickLabel ?? t("catalog.e_esta")}</Button>}
       </div>
       <footer className="c-extra"><CatalogSaveButton id={p.id} onChange={onSavedChange} /></footer>
       {details && <CatalogPieceDetails product={p} onSavedChange={onSavedChange} onClose={() => setDetails(false)} />}

@@ -52,11 +52,12 @@ export function NegotiationsPanel({ embedded = false }: { embedded?: boolean }) 
       {offers.data?.map((offer) => (
         <Card key={offer.id}>
           <div className={styles.storeBody}>
+            {offer.pieceName && <h3 className="type-h3">{offer.pieceName}</h3>}
             <p>{fmtNumber(offer.amount)} {t("nav.points")} · {t(`marketplace.neg_${offer.status}`)}</p>
             <p>{t("marketplace.expires_on", { date: fmtDateTime(offer.expiresAt) })}</p>
             {offer.terms && <p>{offer.terms}</p>}
             <div className="flex flex-wrap gap-2">
-              <Link href={`/pieces/${offer.pieceId}`} className="btn btn-sm">{t("marketplace.neg_view_piece")}</Link>
+              {(offer.status === "ACCEPTED" || offer.ownerId === user?.id) && <Link href={`/pieces/${offer.pieceId}`} className="btn btn-sm">{t("marketplace.neg_view_piece")}</Link>}
               <Link href={`/flair/lojas/${offer.storeId}`} className="btn btn-sm">{t("marketplace.explore_store")}</Link>
               {offer.status !== "ACCEPTED" && <Button disabled={busy} size="sm" onClick={() => { setEdit(offer); setShow(true); }}>{t("common.edit")}</Button>}
               {offer.status === "PENDING" && offer.proposedBy !== user?.id && <>

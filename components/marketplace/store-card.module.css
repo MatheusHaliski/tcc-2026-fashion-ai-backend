@@ -1,0 +1,144 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  min-height: 6.5rem;
+  position: relative;
+  padding: 1.25rem;
+  background: var(--surface-2);
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .65rem .85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+}
+
+.identity p,
+.identity h3 {
+  margin: 0;
+}
+
+.brand {
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.identity h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.content {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  flex: 1;
+}
+
+.content > a {
+  justify-self: start;
+  align-self: end;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin: 0;
+  font-size: .875rem;
+}
+
+.facts div:first-child {
+  grid-column: 1 / -1;
+}
+
+.facts dt {
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.facts dd {
+  margin: .15rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.showcase {
+  border-top: 1px solid var(--line);
+  padding-top: .75rem;
+  font-size: .875rem;
+}
+
+.featuredLabel {
+  margin: 0 0 .5rem;
+  font-weight: 650;
+}
+
+.showcase ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase li a {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+
+.showcase img {
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  object-fit: contain;
+  background: var(--surface-2);
+}
+
+.showcase span {
+  padding: .35rem;
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.content > a::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
+.card:focus-within {
+  outline: 2px solid var(--thread);
+  outline-offset: 2px;
+}

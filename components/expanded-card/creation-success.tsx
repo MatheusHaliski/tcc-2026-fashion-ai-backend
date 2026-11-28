@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -11,7 +11,7 @@ import { Button, useFocusTrap } from "@/components/ui";
 import { ExpandedPiece } from "./expanded-piece";
 import { ExpandedScheme } from "./expanded-scheme";
 import { ExpandedDna } from "./expanded-dna";
-export function CreationSuccess({ kind, id, edited, onDone: onDoneProp }: { kind: "scheme" | "piece" | "dna"; id: string; edited?: boolean; onDone?: () => void }) {
+export function CreationSuccess({ kind, id, edited, extraAction, onDone: onDoneProp }: { kind: "scheme" | "piece" | "dna"; id: string; edited?: boolean; extraAction?: ReactNode; onDone?: () => void }) {
   const { t } = useI18n(); const { user } = useAuth(); const router = useRouter();
   // fechar leva ao meu perfil (RF5.CA/RF4): é lá que o look ou a peça recém-criados aparecem
   const onDone = onDoneProp ?? (() => router.push(user ? `/u/${user.username}` : "/lookbook"));
@@ -23,6 +23,7 @@ export function CreationSuccess({ kind, id, edited, onDone: onDoneProp }: { kind
       <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="dialog dialog-card">
         <div className="success-head">
           <p className="type-h2">{title}</p>
+          {extraAction}
           <Button variant="primary" onClick={onDone}>{t("expanded.ir_para_o_perfil")}</Button>
         </div>
         {kind === "scheme" ? <ExpandedScheme id={id} /> : kind === "dna" ? <ExpandedDna id={id} /> : <ExpandedPiece id={id} />}

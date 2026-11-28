@@ -73,13 +73,36 @@ public class VerifiedBrandCatalog {
         String key = "brand-wardrobe:" + piece.getId();
         var existing = products.findByDedupKey(key);
         if (existing.isEmpty() && !piece.isForSale()) return;
-        Brand brand = existing.isPresent() ? brands.findById(existing.get().getBrandId()).orElseThrow() : resolveBrand(profile);
+        Brand brand = piece.getNegotiationId() != null && existing.isPresent()
+                ? brands.findById(existing.get().getBrandId()).orElseThrow() : resolveBrand(profile);
+        existing.ifPresent(product -> product.setBrandId(brand.getId()));
         CatalogProduct product = existing.orElseGet(() -> newProduct(piece, brand, key));
+        updateProduct(piece, product, brand);
+    }
+
+    void publishPartnership(WardrobeItem piece, Brand brand) {
+        String key = "brand-wardrobe:" + piece.getId();
+        var product = products.findByDedupKey(key).orElseGet(() -> newProduct(piece, brand, key));
+        product.setBrandId(brand.getId());
+        product.setSourceDomain(host(brand.getWebsite()));
+        updateProduct(piece, product, brand);
+    }
+
+    void removePartnership(WardrobeItem piece) {
+        products.findByDedupKey("brand-wardrobe:" + piece.getId()).ifPresent(product ->
+                product.setStatus(CatalogSaleStatus.EXPIRED));
+    }
+
+    private void updateProduct(WardrobeItem piece, CatalogProduct product, Brand brand) {
         if (piece.isForSale() && piece.getNegotiationStartedAt() == null) {
             piece.setNegotiationStartedAt(Instant.now());
         }
+        product.setNegotiationId(piece.getNegotiationId());
         product.setNegotiationStartedAt(piece.getNegotiationStartedAt());
         product.setExpiresAt(piece.getExpiresAt());
+        product.setPriceMin(piece.getPrice());
+        product.setPriceMax(piece.getPrice());
+        product.setPriceCurrency(piece.getPriceCurrency());
         product.setCategory(piece.getCategory());
         product.setSubcategory(piece.getSubcategory());
         product.setProductName(piece.getName());

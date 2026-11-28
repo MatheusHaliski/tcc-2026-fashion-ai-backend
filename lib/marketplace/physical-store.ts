@@ -1,3 +1,5 @@
+import type { MarketplacePiece } from "./marketplace-piece";
+
 export interface PhysicalStore {
   id: string;
   name: string;
@@ -14,4 +16,9 @@ export interface PhysicalStore {
   floor: string | null;
   mapX: number | null;
   mapY: number | null;
+  openingHours?: string | null;
+  brandCategory?: string | null;
+  averagePrice?: number | null;
+  averagePriceCurrency?: string | null;
+  highlights?: MarketplacePiece[];
 }

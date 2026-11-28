@@ -8,6 +8,7 @@ import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -22,6 +23,9 @@ public abstract class PieceClassification extends PieceCaptureSource {
     @Setter(lombok.AccessLevel.NONE)
     @Column(name = "aura_metamorphose_status", insertable = false, updatable = false)
     private String auraMetamorphoseStatus;
+
+    @Column(name = "listing_archived_at")
+    private Instant listingArchivedAt;
 
     @Column(name = "archive_on_expiry")
     private boolean archiveOnExpiry;

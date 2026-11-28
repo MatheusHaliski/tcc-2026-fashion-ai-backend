@@ -28,6 +28,18 @@
   min-width: 0;
 }
 
+.galleryFilters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.galleryFilters label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+  grid-column: 1 / -1;
+}
+
 .cards {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 }
@@ -39,20 +51,6 @@
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--surface);
-}
-
-.storeImage {
-  display: grid;
-  aspect-ratio: 3 / 2;
-  place-items: center;
-  overflow: hidden;
-  background: #f6f2eb;
-}
-
-.storeImage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .storeBody {
@@ -139,27 +137,40 @@
 .pinPreviews {
   display: flex;
   gap: 0.35rem;
+  justify-content: center;
+}
+
+.pin .pinPreviews {
+  position: absolute;
+  inset-block-end: calc(100% + .3rem);
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .pinPreview {
-  display: none;
+  display: grid;
+  width: clamp(4rem, 9vw, 5rem);
+  overflow: hidden;
+  border: 1px solid #384e54;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #182225;
+  box-shadow: 0 .35rem .7rem #18222540;
+  font-size: 0.65rem;
 }
 
-@media (min-width: 48rem) {
-  .pinPreview {
-    display: grid;
-    width: 4.5rem;
-    overflow: hidden;
-    border-radius: 0.35rem;
-    background: #fff;
-    color: #182225;
-    font-size: 0.65rem;
-  }
+.pinPreview img {
+  height: 3.25rem;
+  object-fit: contain;
+}
 
-  .pinPreview img {
-    height: 3.25rem;
-    object-fit: contain;
-  }
+.pinPreview span {
+  overflow-wrap: anywhere;
+  padding: .2rem .3rem;
+}
+
+.map[data-kind="OUTLET"] .schematic {
+  background: repeating-linear-gradient(90deg, #d6e1da 0 1px, #edf4ed 1px 32px);
 }
 
 .schematic {

@@ -34,7 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
   ] },
   { key: "nav.group.play", items: [
     { href: "/moments", key: "nav.moments", icon: "NAV-13", auth: true },
-    { href: "/flair", key: "nav.flair", icon: "ACT-46", auth: true },
+    { href: "/flair", key: "nav.flair", icon: "ACT-46" },
     { href: "/highlights", key: "nav.highlights", icon: "ACT-37", auth: true },
     { href: "/coupons", key: "nav.coupons", icon: "ACT-26", auth: true },
   ] },

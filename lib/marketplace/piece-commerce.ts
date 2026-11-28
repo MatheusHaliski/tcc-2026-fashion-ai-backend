@@ -7,6 +7,7 @@ export interface PieceCommerce {
   negotiationStartedAt?: string | null;
   tryOnCount: number;
   viewCount: number;
+  listingArchivedAt?: string | null;
   salesCount?: number | null;
 }
 

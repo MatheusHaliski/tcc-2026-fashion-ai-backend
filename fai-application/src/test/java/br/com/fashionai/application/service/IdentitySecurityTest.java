@@ -482,20 +482,16 @@ class IdentitySecurityTest {
 
     // ------------------------------------------------------------------ link oficial no cadastro de emissor
 
-    /**
-     * Política de verificação: o perfil oficial da celebridade (onde o analista procura o código FAI-…) e o site da marca
-     * são critérios obrigatórios — sem eles o pedido nunca poderia ser aprovado, então o cadastro já os exige.
-     */
+    /** Conta institucional aceita somente o cadastro como marca. */
     @Test
-    void cadastroDeCelebridadeExigeOLinkDoPerfilOficial() {
-        for (String link : new String[]{null, " ", "@samuelrosa"}) {
+    void cadastroDeCelebridadeERecusadoMesmoComLinkDePerfil() {
+        for (String link : new String[]{null, "https://www.example.com/samuelrosa"}) {
             var celeb = new IdentityService.CelebrityData("Samuel Rosa", "Samuel Rosa Silva", "pending/x/id.png", "pending/x/foto.png", List.of("música"),
                     Map.of(), link, null, null, List.of(), true);
             var cmd = new IdentityService.RegisterCommand(ProfileType.CELEBRIDADE, "Samuel Rosa", "samuel", "samuel@exemplo.com", "Senha@Forte1",
                     "Senha@Forte1", true, "1990-01-01", "BR", null, celeb, null, MannequinSex.MASCULINO);
             ApiException ex = error(() -> identity.register(cmd, "1.1.1.1", "ua"));
-            assertEquals("FORMULARIO_INVALIDO", ex.code(), String.valueOf(link));
-            assertTrue(((Map<?, ?>) ex.details()).containsKey("celebrity.verificationUrl"), String.valueOf(link));
+            assertEquals("TIPO_INVALIDO", ex.code(), String.valueOf(link));
         }
     }
 
@@ -570,12 +566,11 @@ class IdentitySecurityTest {
     }
 
     @Test
-    void cadastroDeCelebridadeSemDadosListaTodosOsCriterios() {
+    void cadastroDeCelebridadeSemDadosTambemERecusado() {
         var cmd = new IdentityService.RegisterCommand(ProfileType.CELEBRIDADE, "Samuel Rosa", "samuel", "samuel@exemplo.com",
                 "Senha@Forte1", "Senha@Forte1", true, null, "BR", null, null, null, null);
         ApiException ex = error(() -> identity.register(cmd, "1.1.1.1", "ua"));
-        assertEquals(List.of("celebrity.stageName", "celebrity.realName", "celebrity.identityProofUrl",
-                "celebrity.officialPhotoUrl", "celebrity.verificationUrl", "sex"), errorKeys(ex));
+        assertEquals("TIPO_INVALIDO", ex.code());
     }
 
     @Test

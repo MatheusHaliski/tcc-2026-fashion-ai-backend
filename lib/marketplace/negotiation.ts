@@ -1,6 +1,7 @@
 export interface Negotiation {
   id: string;
   pieceId: string;
+  pieceName?: string | null;
   storeId: string;
   ownerId: string;
   proposedBy: string;

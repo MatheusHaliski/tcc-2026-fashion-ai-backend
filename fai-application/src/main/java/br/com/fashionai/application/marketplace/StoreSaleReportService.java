@@ -7,6 +7,9 @@ import br.com.fashionai.domain.model.PhysicalStore;
 import br.com.fashionai.domain.model.WardrobeItem;
 import br.com.fashionai.domain.model.enums.AccountStatus;
 import br.com.fashionai.domain.model.enums.ApprovalStatus;
+import br.com.fashionai.domain.model.enums.AvailabilityStatus;
+import br.com.fashionai.domain.model.enums.ModerationStatus;
+import br.com.fashionai.domain.model.enums.Visibility;
 import br.com.fashionai.domain.repository.MarketplaceNegotiationRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -48,7 +51,11 @@ public class StoreSaleReportService {
         boolean negotiated = piece.getNegotiationId() != null && offers.findById(piece.getNegotiationId())
                 .filter(offer -> offer.getStoreId().equals(storeId) && offer.getPieceId().equals(pieceId)
                         && "ACCEPTED".equals(offer.getStatus()) && offer.getExpiresAt().isAfter(Instant.now())).isPresent();
-        if (!assigned && !negotiated) {
+        boolean available = piece.isForSale() && piece.getVisibility() == Visibility.PUBLIC
+                && piece.getAvailabilityStatus() == AvailabilityStatus.AVAILABLE
+                && piece.getModerationStatus() == ModerationStatus.APPROVED
+                && (piece.getExpiresAt() == null || piece.getExpiresAt().isAfter(Instant.now()));
+        if (!available || !(assigned || negotiated)) {
             throw ApiException.badRequest("SALE_OUTSIDE_STOREFRONT", "A peça precisa estar na vitrine da loja ou em negociação vigente.");
         }
         entities.createNativeQuery("""

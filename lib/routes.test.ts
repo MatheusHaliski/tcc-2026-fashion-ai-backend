@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { LEGACY_REDIRECTS } from "./nav/legacy-redirects";
 
 /**
  * Links para telas do app, vindos do backend (href/link/route nas respostas) ou escritos no front (href="/…"), têm de
@@ -19,7 +20,15 @@ const walk = (dir: string, ext: string, out: string[] = []): string[] => {
 const routes = walk(join(ROOT, "app"), "page.tsx").map((p) => "/" + relative(join(ROOT, "app"), p).replace(/\\/g, "/").replace(/(^|\/)\([^)]+\)/g, "").replace(/\/?page\.tsx$/, "")).map((r) => r.replace(/^\/+/, "/") || "/");
 // o catch-all de 404 (app/(site)/[...missing]) casaria qualquer caminho: fica de fora para o teste continuar valendo
 const matchers = routes.filter((r) => !r.includes("[...")).map((r) => new RegExp("^" + r.replace(/\[[^\]]+\]/g, "[^/]+") + "/?$"));
-const exists = (path: string) => matchers.some((m) => m.test(path.split(/[?#]/)[0]));
+const matchesPage = (path: string) => matchers.some((matcher) => matcher.test(path));
+const redirects = LEGACY_REDIRECTS.filter((route) => !route.has).map(({ source, destination }) => ({
+  matcher: new RegExp("^" + source.replace(/\/:path\*$/, "(?:/.*)?") + "/?$"),
+  destination,
+}));
+const exists = (href: string) => {
+  const path = href.split(/[?#]/)[0];
+  return matchesPage(path) || redirects.some(({ matcher, destination }) => matcher.test(path) && matchesPage(destination));
+};
 const IGNORE = /^\/(api|media|icons|assets|_next|_derived|users|defaults|public)\b/;
 
 describe("links para telas do app", () => {

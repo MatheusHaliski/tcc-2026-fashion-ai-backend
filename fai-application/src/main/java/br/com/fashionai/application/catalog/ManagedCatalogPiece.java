@@ -29,8 +29,14 @@ final class ManagedCatalogPiece {
         var profile = brand == null ? null : brand.getBrandProfile();
         if (piece == null || profile == null || profile.getApprovalStatus() != ApprovalStatus.APROVADO) return false;
         var owner = piece.getUser();
-        return owner.getId().equals(profile.getOwner().getId()) && owner.getProfileType() == ProfileType.MARCA
-                && owner.getStatus() == AccountStatus.ACTIVE && owner.isVerified() && piece.isForSale() && piece.getVisibility() == Visibility.PUBLIC
+        var seller = profile.getOwner();
+        boolean direct = owner.getId().equals(seller.getId());
+        boolean agreement = product.getNegotiationId() != null && product.getNegotiationId().equals(piece.getNegotiationId())
+                && piece.getNegotiationPartner() != null
+                && (direct || seller.getId().equals(piece.getNegotiationPartner().getId()));
+        return (direct || agreement) && product.getStatus() == CatalogSaleStatus.AVAILABLE
+                && seller.isVerified() && seller.getStatus() == AccountStatus.ACTIVE && seller.getProfileType() == ProfileType.MARCA
+                && owner.getStatus() == AccountStatus.ACTIVE && piece.isForSale() && piece.getVisibility() == Visibility.PUBLIC
                 && piece.getModerationStatus() == ModerationStatus.APPROVED && piece.getAvailabilityStatus() != AvailabilityStatus.ARCHIVED
                 && (piece.getExpiresAt() == null || piece.getExpiresAt().isAfter(Instant.now()));
     }
@@ -79,6 +85,7 @@ final class ManagedCatalogPiece {
         card.put("expiresAt", piece.getExpiresAt());
         card.put("physicalStoreItemId", piece.getPhysicalStoreItemId());
         card.put("price", piece.getPrice());
+        card.put("priceCurrency", piece.getPriceCurrency());
         card.put("auraMetamorphoseStatus", piece.getAuraMetamorphoseStatus());
         if (piece.getModel3dStatus() == br.com.fashionai.domain.model.enums.Model3dStatus.COMPLETED) {
             card.put("model3dUrl", piece.getModel3dUrl());

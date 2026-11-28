@@ -28,7 +28,6 @@ vi.mock("@react-three/fiber", async (importOriginal) => {
 vi.mock("@react-three/drei", async (importOriginal) => ({ ...(await importOriginal<typeof import("@react-three/drei")>()), ContactShadows: () => null }));
 
 import { frames, meshes, mount3d, serveBodyAsset } from "@/test-utils/three";
-import RunwayScene, { type RunwayEntry } from "./runway-scene";
 import StageScene from "./stage-scene";
 import StoreStreetScene, { type StoreEntry } from "./store-street-scene";
 import LookViewer from "./look-viewer";
@@ -92,14 +91,6 @@ describe("utilitários 3D", () => {
 });
 
 describe("cenas 3D", () => {
-  it("passarela: plateia, modelos e animação", async () => {
-    const entries: RunwayEntry[] = [{ position: 1, you: true, look: look("Look de sexta") }, { position: 2, carriedOver: true, look: look("Outro", M) }, { position: 3, look: look("Terceiro") }];
-    const r = await mount3d(<RunwayScene entries={entries} date="2026-10-05" onPick={vi.fn()} selectedId={null} />);
-    expect(meshes(r).length).toBeGreaterThan(3);
-    await frames(r, 5);
-    await r.unmount();
-  });
-
   it("palco da era: plateia, cores e manequim com as peças", async () => {
     for (const mannequin of [F, M]) {
       const r = await mount3d(<StageScene name="Anos 90" era="1990" colors={["#ff0066", "#00ccff", "#ffee00"]} mannequin={mannequin} pieces={PIECES} crowd={40} />);

@@ -20,6 +20,8 @@ public interface CatalogProductRepository extends JpaRepository<CatalogProduct, 
 
     Optional<CatalogProduct> findByDedupKey(String dedupKey);
 
+    List<CatalogProduct> findByManagedPiece_IdIn(Collection<UUID> pieceIds);
+
     Optional<CatalogProduct> findFirstByBrandIdAndSubcategoryAndModelNameIgnoreCase(UUID brandId, String subcategory, String modelName);
 
     Optional<CatalogProduct> findFirstByGtin(String gtin);

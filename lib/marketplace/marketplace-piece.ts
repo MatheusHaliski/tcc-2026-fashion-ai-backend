@@ -4,6 +4,7 @@ export interface MarketplacePiece {
   imageUrl: string | null;
   expiresAt: string | null;
   forSale: boolean;
+  priceCurrency?: string | null;
   price: number | null;
   status: "STANDARD" | "SPECIAL";
 }

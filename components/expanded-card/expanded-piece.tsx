@@ -32,7 +32,7 @@ import { usePieceSeals } from "@/lib/pieces/use-piece-seals";
 import { StudioLightbox, StudioReport, backdropCenter, backdropEdge, sangria, useStudioBackdrops, type StudioInfo } from "@/components/studio";
 import { PieceForm, toPayload, validatePieceForm, type PieceFormValue, EMPTY_PIECE } from "@/components/piece-form";
 import { PieceArtDialog } from "@/components/piece-art-editor";
-import { FlairPieceBlock } from "@/components/flair/flair-collection";
+import { ListingExpiryPreference } from "@/components/marketplace/listing-expiry-preference";
 import { mirrorHref } from "@/lib/nav/mirror-href";
 import { PecaLugarNoAcervo } from "@/components/acervo/peca-lugar";
 
@@ -146,7 +146,8 @@ export function ExpandedPiece({ id, from, context = "detail", headerExtra, onSch
           </section>
         )}
         {mine && <section className="pd-section"><Link className="btn" href={`/pieces/${p.id}/passport`}>{t("passport.title")}</Link></section>}
-        {mine && <FlairPieceBlock pieceId={p.id} />}
+        {mine && p.forSale && p.commerce?.expiresAt && <ListingExpiryPreference key={p.id} id={p.id} initial={!!p.archiveOnExpiry} />}
+        {mine && p.commerce?.listingArchivedAt && <p>{t("marketplace.listing_archived")}</p>}
         <section className="pd-section pd-options" aria-label={t("pieceDetail.opcoes")}>
           {mine && studioNeedsReview(p) && (
             <p className="pd-warn" role="status">{t("pieceDetail.estudio_para_aprovar")} <button type="button" className="underline" onClick={() => setEditImage(true)}>{t("pieceDetail.revisar_foto")}</button></p>

@@ -54,7 +54,7 @@ const HOT = "HOT";
 
 export default function FeedPage() {
   const { t } = useI18n(); const { user } = useAuth();
-  const [tab, setTab] = useState<"feed" | "runway" | "pieces" | "people" | "celebrities" | "brands">("feed");
+  const [tab, setTab] = useState<"feed" | "runway" | "pieces" | "people" | "brands">("feed");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [cursor, setCursor] = useState<string | null>(null);
   const [pages, setPages] = useState<FeedEntry[]>([]);
@@ -87,7 +87,7 @@ export default function FeedPage() {
       <OnboardingChecklist />
       {/* Momentos §43 — só aparece quando há um Momento ativo relevante */}
       <MomentNowBanner />
-      <Tabs tabs={[{ id: "feed", label: t("feed.title") }, { id: "pieces", label: t("common.pecas") }, { id: "people", label: t("discovery.people") }, { id: "celebrities", label: t("discovery.celebrities") }, { id: "brands", label: t("discovery.brands") }, { id: "runway", label: t("feed.runway") }]} value={tab} onChange={(v) => { setTab(v); setCursor(null); setPages([]); }} />
+      <Tabs tabs={[{ id: "feed", label: t("feed.title") }, { id: "pieces", label: t("common.pecas") }, { id: "people", label: t("discovery.people") }, { id: "brands", label: t("discovery.brands") }, { id: "runway", label: t("feed.runway") }]} value={tab} onChange={(v) => { setTab(v); setCursor(null); setPages([]); }} />
       {tab === "runway" && !user && <EmptyState title={t("common.loginRequired")} action={<Link href="/login" className="btn btn-primary">{t("nav.login")}</Link>} />}
       {/* RF53 · Lote A5 (P3-15): leitura do feed da comunidade — só looks públicos; crescimento ≠ popularidade */}
       {tab === "feed" && <InsightStrip context="FEED" params={{ window: 7 }} collapsible className="mb-3" />}
@@ -97,7 +97,7 @@ export default function FeedPage() {
           {chips.map((c) => <Chip key={c.key + c.value} active={filters[c.key] === c.value} onClick={() => toggle(c.key, c.value)}>{c.label ?? label(c.value)}</Chip>)}
         </div>
       )}
-      {(["people", "celebrities", "brands"] as string[]).includes(tab) ? <FeedDiscovery key={tab} kind={tab === "people" ? "PESSOAS" : tab === "celebrities" ? "CELEBRIDADES" : "MARCAS"} /> : <>
+      {(["people", "brands"] as string[]).includes(tab) ? <FeedDiscovery key={tab} kind={tab === "people" ? "PESSOAS" : "MARCAS"} /> : <>
       {error && <ErrorState error={error} onRetry={reload} />}
       {loading && pages.length === 0 && <SkeletonGrid n={6} h="h-72" />}
       {!loading && !error && pages.length === 0 && (tab === "feed" || user) && (tab === "feed" && hot

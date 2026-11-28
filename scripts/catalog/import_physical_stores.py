@@ -20,12 +20,13 @@ FIELDS = {"brand_slug": 160, "name": 160, "address": 512, "city": 120, "region":
 UPSERT_STORE = """
     INSERT INTO physical_stores (
         id, brand_id, map_id, name, address, city, region, country, source_url, source_key,
-        verified_at, image_url, floor_label, map_x, map_y
-    ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NOW(6),%s,%s,%s,%s) AS input
+        verified_at, image_url, floor_label, map_x, map_y, opening_hours
+    ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NOW(6),%s,%s,%s,%s,%s) AS input
     ON DUPLICATE KEY UPDATE name=input.name, address=input.address, city=input.city, region=input.region,
         country=input.country, source_url=input.source_url, verified_at=input.verified_at,
         map_id=COALESCE(input.map_id,physical_stores.map_id), image_url=COALESCE(input.image_url,physical_stores.image_url),
         floor_label=COALESCE(input.floor_label,physical_stores.floor_label),
+        opening_hours=COALESCE(input.opening_hours,physical_stores.opening_hours),
         map_x=COALESCE(input.map_x,physical_stores.map_x), map_y=COALESCE(input.map_y,physical_stores.map_y)
 """
 
@@ -63,6 +64,8 @@ def validated(row):
     if x is not None or y is not None:
         if not info.get("map_name") or any(v is None or not v.is_finite() or not 0 <= v <= 1 for v in (x, y)):
             raise ValueError("Os dois pinos precisam estar dentro do mapa.")
+    if len(info.get("opening_hours") or "") > 500:
+        raise ValueError("Informe até 500 caracteres para o horário publicado.")
     info["coordinates"] = (x, y)
     return info
 
@@ -105,7 +108,8 @@ def save(cursor, row):
     key = hashlib.sha256(normalized(row.get("source_id") or row["source_url"]).encode()).hexdigest()
     cursor.execute(UPSERT_STORE, (db.new_id(), brand_id, map_id(cursor, row), row["name"], row["address"],
                                  row["city"], row["region"], row["country"], row["source_url"], key,
-                                 row.get("image_url") or None, row.get("floor_label") or None, *row["coordinates"]))
+                                 row.get("image_url") or None, row.get("floor_label") or None, *row["coordinates"],
+                                 row.get("opening_hours") or None))
 
 
 def main():

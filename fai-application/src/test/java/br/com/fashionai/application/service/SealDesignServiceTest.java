@@ -82,11 +82,17 @@ class SealDesignServiceTest {
     }
 
     @Test
-    void coreImageRejectsTinyStripesAndPersonalProfiles() {
+    void personalProfileCanUploadItsOwnSealCore() {
+        assertThat(service.uploadCore(as(ProfileType.PESSOAL), png(300, 300)))
+                .containsEntry("width", 300).containsEntry("height", 300);
+        verify(media).put(startsWith("users/" + ownerId + "/seals/core-"), any(), anyString());
+    }
+
+    @Test
+    void coreImageRejectsTinyImagesAndStripes() {
         CurrentUser brand = as(ProfileType.MARCA);
         assertThatThrownBy(() -> service.uploadCore(brand, png(40, 40))).isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("NUCLEO_PEQUENO"));
         assertThatThrownBy(() -> service.uploadCore(brand, png(1000, 200))).isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("NUCLEO_PROPORCAO"));
-        assertThatThrownBy(() -> service.uploadCore(as(ProfileType.PESSOAL), png(300, 300))).isInstanceOf(ApiException.class);
         verify(media, never()).put(anyString(), any(), anyString());
     }
 }

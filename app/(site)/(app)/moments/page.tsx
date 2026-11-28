@@ -9,7 +9,6 @@ import { useI18n } from "@/lib/i18n/i18n";
 import type { MomentsCalendar, MomentsHome, MyMoments } from "@/lib/moments/types";
 import { RequireAuth } from "@/components/app-shell";
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, Tabs } from "@/components/ui";
-import { FaiIcon } from "@/components/fai-icon";
 import { MomentCard } from "@/components/moments/moment-shared";
 import { MomentNowHero } from "@/components/moments/moment-now";
 import { MomentCalendar } from "@/components/moments/moment-calendar";
@@ -38,7 +37,7 @@ function MomentsInner() {
     ...(user ? [{ id: "mine" as Tab, label: t("moments.tab.mine") }] : [])];
   return (
     <>
-      <PageHeader title={t("nav.moments")} kicker={t("moments.kicker")} lead={h?.principle ?? t("moments.lead")} actions={<><HowItWorks id="moments.calendar" /><Link href="/challenges" className="btn btn-sm"><FaiIcon id="ACT-43" size={24} decorative />{t("moments.routine_challenges")}</Link></>} />
+      <PageHeader title={t("nav.moments")} kicker={t("moments.kicker")} lead={h?.principle ?? t("moments.lead")} actions={<HowItWorks id="moments.calendar" />} />
       <GuideAuto id="moments.calendar" />
       <Tabs tabs={tabs} value={tab} onChange={setTab} label={t("nav.moments")} />
       {home.error && tab !== "calendar" && <ErrorState error={home.error} onRetry={home.reload} />}
