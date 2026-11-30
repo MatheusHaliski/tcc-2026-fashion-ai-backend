@@ -1,5 +1,7 @@
 # Guia único dos 20 exercícios — FashionAI
 
+Para praticar a operação integrada da API, SQL, NoSQL, cache, busca e armazenamento, consulte o [Laboratório FashionAI na Railway](LABORATORIO_RAILWAY.md).
+
 Atualização de 15/11/2026. Este documento reúne os roteiros didáticos dos 20 exercícios em um só arquivo, com orientações para o ambiente local preparado para a apresentação. Os roteiros individuais foram escritos para a revisão `9f5512a77`: são **propostas de implementação**, não comprovação de que todas as telas, gravações ou testes estão prontos no código atual. Confira os nomes e contratos no código antes de alterar. As correções para os exercícios 4 e 5 aparecem antes dos respectivos roteiros históricos.
 
 ## Antes de começar: ambiente seguro
