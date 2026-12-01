@@ -3,6 +3,7 @@ import { api } from "@/lib/api/client";
 export interface PieceCommerce {
   expiresAt?: string | null;
   negotiationPartnerUsername?: string | null;
+  negotiationKind?: "BRAND_TO_BRAND" | "USER_AND_BRAND" | null;
   negotiationId?: string | null;
   negotiationStartedAt?: string | null;
   tryOnCount: number;
